@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { useToastStore } from '@/stores/useToastStore';
@@ -17,7 +17,9 @@ describe('ToastContainer', () => {
     expect(screen.getByText('Saved to Reading List')).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Dismiss notification' }));
-    expect(screen.queryByText('Saved to Reading List')).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByText('Saved to Reading List')).not.toBeInTheDocument();
+    });
   });
 });
 
