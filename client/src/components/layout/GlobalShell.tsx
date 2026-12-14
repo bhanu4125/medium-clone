@@ -2,6 +2,7 @@
 
 import { useEffect, type ReactNode } from 'react';
 import { AuthModal } from '@/components/auth/AuthModal';
+import { PlayGamesModal } from '@/components/games/PlayGamesModal';
 import { ToastContainer } from '@/components/ui';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { LeftSidebar } from './LeftSidebar';
@@ -32,6 +33,7 @@ export function GlobalShell({ children }: GlobalShellProps) {
       <PrivacyToast />
       <AuthModal />
       <MembershipOfferModal />
+      <PlayGamesModal />
       <ToastContainer />
     </div>
   );

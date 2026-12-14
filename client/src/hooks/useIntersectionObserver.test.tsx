@@ -32,10 +32,8 @@ describe('useIntersectionObserver', () => {
     const { unmount } = render(<ObserverHarness onIntersect={onIntersect} />);
 
     expect(observeMock).toHaveBeenCalledTimes(1);
-    capturedCallback?.(
-      [{ isIntersecting: true } as IntersectionObserverEntry],
-      {} as IntersectionObserver,
-    );
+    const cb = capturedCallback as IntersectionObserverCallback | null;
+    cb?.([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver);
     expect(onIntersect).toHaveBeenCalledTimes(1);
 
     unmount();
