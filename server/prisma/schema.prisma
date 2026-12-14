@@ -1,0 +1,326 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum MembershipTier {
+  FREE
+  MEMBER
+  FRIEND_OF_MEDIUM
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  UNLISTED
+}
+
+enum NotificationType {
+  CLAP
+  COMMENT
+  FOLLOW
+  HIGHLIGHT
+  SYSTEM
+}
+
+model User {
+  id             String         @id @default(cuid())
+  email          String         @unique
+  username       String         @unique
+  name           String
+  passwordHash   String
+  bio            String?        @db.VarChar(280)
+  avatarUrl      String?
+  isVerified     Boolean        @default(false)
+  membershipTier MembershipTier @default(FREE)
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  articles          Article[]
+  claps             Clap[]
+  comments          Comment[]
+  commentClaps      CommentClap[]
+  highlights        Highlight[]
+  readingLists      ReadingList[]
+  ownedPublications  Publication[]       @relation("PublicationOwner")
+  publicationMembers PublicationMember[]
+  publicationFollows PublicationFollow[]
+  followers          Follow[]            @relation("FollowingUser")
+  following         Follow[]       @relation("FollowerUser")
+  notifications     Notification[] @relation("NotificationRecipient")
+  triggeredActions  Notification[] @relation("NotificationActor")
+  gameScores        GameScore[]
+
+  @@index([username])
+  @@index([email])
+}
+
+enum PublicationRole {
+  EDITOR
+  WRITER
+}
+
+model Publication {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  tagline     String?  @db.VarChar(180)
+  description String?  @db.VarChar(500)
+  avatarUrl   String?
+  coverUrl    String?
+  ownerId     String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner     User                @relation("PublicationOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  articles  Article[]
+  members   PublicationMember[]
+  followers PublicationFollow[]
+
+  @@index([slug])
+  @@index([ownerId])
+}
+
+model PublicationMember {
+  id            String          @id @default(cuid())
+  publicationId String
+  userId        String
+  role          PublicationRole @default(WRITER)
+  joinedAt      DateTime        @default(now())
+
+  publication Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([publicationId, userId])
+  @@index([userId])
+}
+
+model PublicationFollow {
+  id            String   @id @default(cuid())
+  publicationId String
+  userId        String
+  createdAt     DateTime @default(now())
+
+  publication Publication @relation(fields: [publicationId], references: [id], onDelete: Cascade)
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([publicationId, userId])
+  @@index([publicationId])
+}
+
+model Article {
+  id              String        @id @default(cuid())
+  title           String        @db.VarChar(200)
+  subtitle        String?       @db.VarChar(300)
+  slug            String        @unique
+  content         String        @db.Text
+  excerpt         String?       @db.VarChar(400)
+  coverImageUrl   String?
+  readingTimeMins Int           @default(1)
+  status          ArticleStatus @default(DRAFT)
+  isMemberOnly    Boolean       @default(false)
+  isFeatured      Boolean       @default(false)
+  isStaffPick     Boolean       @default(false)
+  isPinned        Boolean       @default(false)
+  publishedAt     DateTime?
+  authorId        String
+  publicationId   String?
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  author           User              @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  publication      Publication?      @relation(fields: [publicationId], references: [id], onDelete: SetNull)
+  tags             Tag[]             @relation("ArticleTags")
+  claps            Clap[]
+  comments         Comment[]
+  highlights       Highlight[]
+  readingListItems ReadingListItem[]
+  notifications    Notification[]
+  dailyStats       ArticleDailyStat[]
+
+  @@index([authorId])
+  @@index([publicationId])
+  @@index([status, publishedAt])
+  @@index([slug])
+}
+
+model Tag {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?  @db.VarChar(300)
+  createdAt   DateTime @default(now())
+
+  articles Article[] @relation("ArticleTags")
+
+  @@index([slug])
+}
+
+model Clap {
+  id        String   @id @default(cuid())
+  count     Int      @default(1)
+  userId    String
+  articleId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, articleId])
+  @@index([articleId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  body      String   @db.Text
+  userId    String
+  articleId String
+  parentId  String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article Article   @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  parent  Comment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies Comment[]     @relation("CommentReplies")
+  claps   CommentClap[]
+
+  @@index([articleId, createdAt])
+  @@index([parentId])
+}
+
+model CommentClap {
+  id        String   @id @default(cuid())
+  count     Int      @default(1)
+  userId    String
+  commentId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, commentId])
+  @@index([commentId])
+}
+
+enum HighlightColor {
+  YELLOW
+  GREEN
+  PINK
+}
+
+model Highlight {
+  id        String         @id @default(cuid())
+  quote     String         @db.Text
+  note      String?        @db.Text
+  color     HighlightColor @default(YELLOW)
+  startPos  Int
+  endPos    Int
+  userId    String
+  articleId String
+  createdAt DateTime       @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId, userId])
+}
+
+model ReadingList {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(120)
+  description String?  @db.VarChar(300)
+  isPrivate   Boolean  @default(false)
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items ReadingListItem[]
+
+  @@index([userId])
+}
+
+model ReadingListItem {
+  id            String   @id @default(cuid())
+  readingListId String
+  articleId     String
+  note          String?  @db.VarChar(280)
+  addedAt       DateTime @default(now())
+
+  readingList ReadingList @relation(fields: [readingListId], references: [id], onDelete: Cascade)
+  article     Article     @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([readingListId, articleId])
+  @@index([articleId])
+}
+
+model Follow {
+  id          String   @id @default(cuid())
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("FollowerUser", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("FollowingUser", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@unique([followerId, followingId])
+  @@index([followingId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  type      NotificationType
+  message   String           @db.VarChar(280)
+  isRead    Boolean          @default(false)
+  userId    String
+  actorId   String?
+  articleId String?
+  createdAt DateTime         @default(now())
+
+  user    User     @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+  actor   User?    @relation("NotificationActor", fields: [actorId], references: [id], onDelete: SetNull)
+  article Article? @relation(fields: [articleId], references: [id], onDelete: SetNull)
+
+  @@index([userId, isRead, createdAt])
+}
+
+enum GameType {
+  CONNECTIONS
+  TRIVIA
+}
+
+model GameScore {
+  id        String   @id @default(cuid())
+  gameType  GameType
+  score     Int
+  streak    Int      @default(1)
+  won       Boolean  @default(true)
+  playedAt  DateTime @default(now())
+  userId    String
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, gameType, playedAt])
+}
+
+model ArticleDailyStat {
+  id        String   @id @default(cuid())
+  articleId String
+  date      DateTime @db.Date
+  views     Int      @default(0)
+  reads     Int      @default(0)
+  claps     Int      @default(0)
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, date])
+  @@index([articleId, date])
+}
+
