@@ -7,6 +7,18 @@ A modular, strictly typed TypeScript monorepo implementing a modern dark/light e
 - **Frontend (`client/`):** Next.js 14 (App Router), TypeScript (strict), Tailwind CSS, Framer Motion, Lucide React, Zustand, Vitest + React Testing Library
 - **Backend (`server/`):** Node.js, Express, TypeScript (strict), Prisma ORM, PostgreSQL, JWT + HTTP-only cookies, Zod validation, Vitest + Supertest
 - **CI/CD (`.github/workflows/ci.yml`):** Parallel GitHub Actions checks for Prettier formatting, ESLint, TypeScript `tsc --noEmit`, Vitest server & client suites, and production builds
+- **E2E & Containers:** Playwright (`e2e/` + `.github/workflows/e2e.yml`) and Docker PostgreSQL (`docker-compose.yml`)
+
+## Architecture Overview
+
+```mermaid
+flowchart LR
+  Browser["Next.js 14 Client (App Router + Zustand)"] -->|HTTP + Cookies| API["Express API + Zod + Rate Limiter"]
+  API --> Auth["JWT Auth & RBAC Middleware"]
+  API --> Services["Modular Services (Feed, Claps, Search, Stats, Publications)"]
+  Services --> Prisma["Prisma ORM"]
+  Prisma --> PG["PostgreSQL (docker-compose.yml)"]
+```
 
 ## Monorepo Structure
 

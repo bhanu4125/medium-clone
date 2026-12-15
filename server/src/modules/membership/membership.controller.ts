@@ -1,4 +1,4 @@
-import { MembershipTier } from '@prisma/client';
+import type { MembershipTier } from '@prisma/client';
 import type { NextFunction, Response } from 'express';
 import { UnauthorizedError } from '../../lib/errors.js';
 import { prisma } from '../../lib/prisma.js';

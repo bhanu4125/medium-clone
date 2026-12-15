@@ -80,7 +80,7 @@ export function MembershipPlansView() {
           <div>
             <h2 className="font-serif text-2xl font-bold">Medium Member</h2>
             <p className="mt-2 font-serif text-3xl font-bold">
-              {billingCycle === 'annual' ? '\$3.50' : '\$5.00'}
+              {billingCycle === 'annual' ? '$3.50' : '$5.00'}
               <span className="text-sm font-normal text-[var(--text-secondary)]"> / month</span>
             </p>
             <ul className="mt-5 space-y-2.5 text-sm text-[var(--text-secondary)]">
@@ -106,7 +106,7 @@ export function MembershipPlansView() {
           <div>
             <h2 className="font-serif text-2xl font-bold text-[#FFC017]">Friend of Medium</h2>
             <p className="mt-2 font-serif text-3xl font-bold">
-              {billingCycle === 'annual' ? '\$10.50' : '\$15.00'}
+              {billingCycle === 'annual' ? '$10.50' : '$15.00'}
               <span className="text-sm font-normal text-[var(--text-secondary)]"> / month</span>
             </p>
             <ul className="mt-5 space-y-2.5 text-sm text-[var(--text-secondary)]">
@@ -131,3 +131,4 @@ export function MembershipPlansView() {
     </div>
   );
 }
+
