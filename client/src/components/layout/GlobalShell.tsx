@@ -6,6 +6,7 @@ import { PlayGamesModal } from '@/components/games/PlayGamesModal';
 import { ToastContainer } from '@/components/ui';
 import { useAuthStore } from '@/stores/useAuthStore';
 import { useShellStore } from '@/stores/useShellStore';
+import { KeyboardShortcutsModal } from './KeyboardShortcutsModal';
 import { LeftSidebar } from './LeftSidebar';
 import { MembershipOfferModal } from './MembershipOfferModal';
 import { MobileNavDrawer } from './MobileNavDrawer';
@@ -39,6 +40,7 @@ export function GlobalShell({ children }: GlobalShellProps) {
       <AuthModal />
       <MembershipOfferModal />
       <PlayGamesModal />
+      <KeyboardShortcutsModal />
       <ToastContainer />
     </div>
   );
