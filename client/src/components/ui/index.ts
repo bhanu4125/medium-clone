@@ -1,7 +1,9 @@
+export { Alert } from './Alert';
 export { Avatar, type AvatarProps, type AvatarSize } from './Avatar';
 export { Badge, type BadgeProps, type BadgeVariant } from './Badge';
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from './Button';
 export { Card } from './Card';
+export { Chip } from './Chip';
 export { Divider } from './Divider';
 export { DropdownMenu, type DropdownMenuItem, type DropdownMenuProps } from './DropdownMenu';
 export { EmptyState } from './EmptyState';
@@ -9,6 +11,7 @@ export { ErrorBoundary } from './ErrorBoundary';
 export { Input } from './Input';
 export { Kbd } from './Kbd';
 export { Modal, type ModalProps } from './Modal';
+export { ProgressCircle } from './ProgressCircle';
 export { ReadingTimeBadge } from './ReadingTimeBadge';
 export { Skeleton, type SkeletonProps } from './Skeleton';
 export { Spinner } from './Spinner';
